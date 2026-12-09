@@ -1,0 +1,81 @@
+# <Feature / Project Name> — Implementation Plan
+
+> **How to use this plan (Hybrid Workflow):**
+> Each Phase is designed to be executed in a fresh, stateless `opencode run` session (1–3 files max, ~2–5 min) and reviewed by the Frontier agent before moving on.
+
+## 1. Goal & Scope
+- **Goal:** `<One-paragraph summary of what we are building and why>`
+- **In scope:**
+  - `<Deliverable 1>`
+  - `<Deliverable 2>`
+- **Out of scope:**
+  - `<Explicit non-goal to prevent scope creep>`
+
+## 2. Architecture & Shared Contracts
+- **Key modules / files:** `<Brief map of directories and responsibilities>`
+- **Data / API contracts:** `<Exact JSON shapes, CLI flags, env vars, or function signatures>`
+- **Error handling & edge cases:** `<Expected exit codes, empty/null behavior, timeouts>`
+
+---
+
+## Phase 0 (Optional) — Real External Contracts
+> *Include this phase whenever the project integrates with remote APIs, external CLIs, or hardware.*
+
+- **Captured real outputs:**
+  - `GET /health` → `<paste exact JSON response>`
+  - `GET /v1/models` → `<paste exact JSON response>`
+  - CLI help / flags → `<paste verified flags>`
+- **Mock strategy:** `<How unit tests will stub external calls locally>`
+
+---
+
+## Phase 1 — `<Scaffold / Core Config / Schema>`
+- **Read ONLY:** `AGENTS.md`, Section 2 & Phase 1 of this plan
+- **Create / Edit:**
+  - `<path/to/file1>`
+  - `<path/to/file2>`
+- **Requirements:**
+  - `<Crisp, unambiguous bullet points>`
+- **Targeted verification:**
+  ```bash
+  <exact syntax check / unit test command for Phase 1>
+  ```
+- **PASS criteria:** Verification command exits `0`; diff passes Frontier review.
+
+---
+
+## Phase 2 — `<Core Logic + Unit Tests>`
+- **Read ONLY:** `AGENTS.md`, Phase 2 of this plan, `<1 reference file if needed>`
+- **Create / Edit:**
+  - `<path/to/module>`
+  - `<path/to/test_module>`
+- **Requirements:**
+  - `<Crisp, unambiguous bullet points>`
+- **Targeted verification:**
+  ```bash
+  <exact targeted test command for Phase 2>
+  ```
+- **PASS criteria:** All new unit tests pass; no contract or edge-case regressions.
+
+---
+
+## Phase 3 — `<Integration / CLI / Docs>`
+- **Read ONLY:** `AGENTS.md`, Phase 3 of this plan
+- **Create / Edit:**
+  - `<path/to/entrypoint>`
+  - `README.md` (if needed)
+- **Requirements:**
+  - `<Crisp, unambiguous bullet points>`
+- **Targeted verification:**
+  ```bash
+  <exact targeted verification command for Phase 3>
+  ```
+- **PASS criteria:** Verification command exits `0`; diff passes Frontier review.
+
+---
+
+## Final Verification (Frontier / Reviewer)
+- [ ] Run full regression test suite: `<full test command>`
+- [ ] Review complete `git diff` against Section 2 contracts
+- [ ] (If applicable) Run 30-second live smoke test on target environment
+- [ ] Clean commit(s) ready for merge

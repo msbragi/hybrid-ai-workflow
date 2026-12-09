@@ -1,0 +1,8 @@
+# Copy or merge into ~/.codex/config.toml (or <repo>/.codex/config.toml)
+# Enables network access inside Codex's workspace-write sandbox so `opencode run`
+# can reach the local or LAN Strata inference endpoint.
+
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = true

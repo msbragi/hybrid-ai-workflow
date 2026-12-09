@@ -1,0 +1,19 @@
+# AGENTS.md — <PROJECT_NAME>
+
+Concise rules for coding agents working in this repository.
+
+## 1. Execution Discipline (IMPORTANT)
+- **Strict scope:** Read **only** the files explicitly named in the task (plus at most one reference file if needed). Do **not** scan, grep, or re-read the whole codebase.
+- **No full-doc rereads:** When asked to execute a specific Phase from a plan (e.g. `docs/plan.md`), read **only** that Phase and its referenced section — not the entire document.
+- **Targeted verification only:** After creating/editing the requested files, run **only** the verification command(s) for the current step (e.g. unit test for the changed module, typecheck, or syntax check). Do **not** run full slow regression suites or explore unrelated modules unless explicitly asked.
+- **Stop immediately when done:** As soon as the step's verification passes, output a concise summary (3–6 lines: files changed + verification result) and **STOP**. Do not perform extra "just in case" checks.
+
+## 2. Project Contract (Customize per repo)
+- **Language / Runtime:** `<e.g. Node 22 + TypeScript (strict) | Python 3.12 + pytest | Go 1.23 | Bash 5>`
+- **Architecture & Conventions:**
+  - Keep functions small and pure where possible; follow existing folder structure.
+  - Never hardcode secrets, local machine paths, or environment-specific URLs.
+  - Handle edge cases explicitly (empty inputs, `null` JSON fields, non-zero exit codes).
+- **Verification commands:**
+  - Lint / Syntax: `<e.g. npm run typecheck | ruff check . | go vet ./... | bash -n script.sh>`
+  - Targeted unit tests: `<e.g. npm test -- <file> | pytest tests/test_x.py | go test ./pkg/...>`
