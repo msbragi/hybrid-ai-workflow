@@ -7,6 +7,7 @@ Concise rules for coding agents working in this repository.
 - **No full-doc rereads:** When asked to execute a specific Phase from a plan (e.g. `docs/plan.md`), read **only** that Phase and its referenced section — not the entire document.
 - **Targeted verification only:** After creating/editing the requested files, run **only** the verification command(s) for the current step (e.g. unit test for the changed module, typecheck, or syntax check). Do **not** run full slow regression suites or explore unrelated modules unless explicitly asked.
 - **Stop immediately when done:** As soon as the step's verification passes, output a concise summary (3–6 lines: files changed + verification result) and **STOP**. Do not perform extra "just in case" checks.
+<!-- - **Symbol-first navigation (optional, large brownfield):** Use MCP symbol/AST tools (tree-sitter / serena) to locate definitions and references before reading full files. -->
 
 ## 2. Project Contract (Customize per repo)
 - **Language / Runtime:** `<e.g. Node 22 + TypeScript (strict) | Python 3.12 + pytest | Go 1.23 | Bash 5>`

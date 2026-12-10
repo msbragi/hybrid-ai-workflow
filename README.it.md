@@ -320,6 +320,34 @@ Identico al Caso B1, con **2 accortezze chiave**:
 1. **Phase 0 obbligatoria (Contratti reali):** prima di scrivere codice, raccogli 2–3 output reali dal target remoto (`curl /health`, `curl /v1/models`, output CLI) e salvali nel piano. Impedisce al modello locale di inventare campi JSON o flag inesistenti.
 2. **Test mockati locali + Smoke test remoto finale:** fai generare al modello locale una suite di test con mock per validare il 100% della logica in sviluppo, lasciando alla macchina remota solo uno smoke test finale di 30 secondi dopo `git pull`.
 
+#### Indicizzazione Semantica / AST su Repo Brownfield Grandi (MCP Opzionale)
+
+Aggiungere un server MCP di indicizzazione **non** conviene sempre con un modello locale 35B in **64K di contesto**:
+
+- **Repo piccoli (`<50` file) — evitala:** ogni server MCP attivo inietta nel prompt gli schemi dei propri tool, causando **tool bloat** che sottrae contesto utile nei 64K e può degradare la scelta dei tool sul modello 35B. I tool nativi di OpenCode + un `AGENTS.md` rigoroso sono più veloci e puliti.
+- **Repo brownfield medio-grandi (`>100` file) — conviene:** gli strumenti simbolici/AST permettono al Builder locale di trovare direttamente definizioni e riferimenti senza sprecare contesto leggendo interi file.
+
+**Le 3 opzioni in ordine di leggerezza (dalla più leggera alla più ricca):**
+
+| Opzione | Peso | Quando usarla | Template |
+|---|---|---|---|
+| **1. LSP nativo di OpenCode** | Più leggera (0 tool MCP extra) | Navigazione simboli e diagnostica quotidiana quando il language server è installato | Integrato in OpenCode |
+| **2. `mcp-server-tree-sitter`** | Leggera (query AST veloci) | Repo multi-linguaggio (`>100` file) che richiedono ricerca rapida di simboli e struttura AST | [`configs/opencode/opencode.brownfield-treesitter.json.example`](configs/opencode/opencode.brownfield-treesitter.json.example) |
+| **3. `Serena`** | Più pesante (MCP semantico basato su LSP) | Codebase brownfield grandi/complessi che richiedono riferimenti cross-file ed editing a livello di simbolo | [`configs/opencode/opencode.brownfield-serena.json.example`](configs/opencode/opencode.brownfield-serena.json.example) |
+
+**Istruzioni pratiche d'uso (solo per singolo progetto):**
+1. **Prerequisito:** installa [`uv`](https://docs.astral.sh/uv/) (che fornisce `uvx`).
+2. **Copia il file come `opencode.json` nella root del singolo progetto** — **NON** inserirlo in `~/.config/opencode/opencode.json` (o `%USERPROFILE%\.config\opencode\opencode.json`), per non appesantire i progetti piccoli con tool inutili. OpenCode unisce automaticamente l'`opencode.json` di progetto con la configurazione globale del provider Strata:
+   ```bash
+   # Opzione A: Tree-sitter (più leggero)
+   cp /path/to/hybrid-ai-workflow/configs/opencode/opencode.brownfield-treesitter.json.example ./opencode.json
+
+   # Opzione B: Serena (semantico completo / LSP)
+   cp /path/to/hybrid-ai-workflow/configs/opencode/opencode.brownfield-serena.json.example ./opencode.json
+   ```
+3. **Toggle rapido:** imposta `"enabled": false` (o `true`) nell'`opencode.json` del progetto per disattivare/riattivare il server MCP senza eliminare il file.
+4. *(Opzionale)* Decommenta la regola **Symbol-first navigation** nell'`AGENTS.md` del progetto (già inclusa in [`templates/AGENTS.md.template`](templates/AGENTS.md.template)).
+
 ---
 
 ## 7. Quando NON Delegare al Modello Locale
@@ -345,8 +373,10 @@ Gestisci **direttamente sul Frontier** questi 4 casi:
 │   └── strata-stop-win.ps1                    # Stop pulito con POST /unload + strata launch --stop
 ├── configs/
 │   ├── opencode/
-│   │   ├── opencode.json.example              # Provider Strata (@ai-sdk/openai-compatible)
-│   │   └── auth.json.example                  # Chiave locale fittizia
+│   │   ├── opencode.json.example                       # Provider Strata (@ai-sdk/openai-compatible)
+│   │   ├── opencode.brownfield-treesitter.json.example # MCP Tree-sitter opzionale per-progetto (repo grandi)
+│   │   ├── opencode.brownfield-serena.json.example     # MCP Serena opzionale per-progetto (repo grandi)
+│   │   └── auth.json.example                           # Chiave locale fittizia
 │   ├── antigravity/
 │   │   └── opencode-supervisor/
 │   │       └── SKILL.md                       # Skill pronta per Antigravity CLI (agy)

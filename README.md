@@ -320,6 +320,34 @@ Same as Case B1, with **2 essential additions**:
 1. **Mandatory Phase 0 (Real contracts):** before writing code, capture 2–3 real outputs from the remote target (`curl /health`, `curl /v1/models`, CLI help) and paste them into the plan. This prevents the local model from hallucinating JSON schemas or flags.
 2. **Local mocked tests + final remote smoke test:** have the local model generate a mocked test suite to validate 100% of the logic locally, leaving only a 30-second live smoke test on the remote machine after `git pull`.
 
+#### Semantic / AST Indexing on Large Brownfield Repos (Optional MCP)
+
+Adding an indexing MCP server is **not** always a win with a local 35B model running in a **64K context window**:
+
+- **Small repos (`<50` files) — avoid MCP indexing:** every enabled MCP server injects its tool schemas into the prompt, causing **tool bloat** that consumes precious context and can degrade tool selection on a 35B model. Stick to OpenCode's built-in tools + strict `AGENTS.md`.
+- **Medium-to-large brownfield repos (`>100` files) — indexing pays off:** symbol/AST tools let the local Builder locate definitions and references directly instead of burning context reading entire files.
+
+**3 options in order of lightness (lightest → heaviest):**
+
+| Option | Weight | Best for | Template |
+|---|---|---|---|
+| **1. OpenCode native LSP** | Lightest (0 extra MCP tools) | Everyday symbol/diagnostics navigation when a language server is installed | Built-in to OpenCode |
+| **2. `mcp-server-tree-sitter`** | Light (fast AST queries) | Multi-language repos (`>100` files) needing fast AST structure and symbol lookup | [`configs/opencode/opencode.brownfield-treesitter.json.example`](configs/opencode/opencode.brownfield-treesitter.json.example) |
+| **3. `Serena`** | Heavier (full LSP-backed semantic MCP) | Large/complex brownfield repos needing deep cross-file references and symbol-level edits | [`configs/opencode/opencode.brownfield-serena.json.example`](configs/opencode/opencode.brownfield-serena.json.example) |
+
+**How to enable (per-project only):**
+1. **Prerequisite:** install [`uv`](https://docs.astral.sh/uv/) (which provides `uvx`).
+2. **Copy into the target project root as `opencode.json`** — **do NOT** add it to your global `~/.config/opencode/opencode.json` (or `%USERPROFILE%\.config\opencode\opencode.json`), so small projects stay fast and free of tool bloat. OpenCode automatically merges project-level `opencode.json` with your global Strata provider config:
+   ```bash
+   # Option A: Tree-sitter (lighter)
+   cp /path/to/hybrid-ai-workflow/configs/opencode/opencode.brownfield-treesitter.json.example ./opencode.json
+
+   # Option B: Serena (deep semantic / LSP-backed)
+   cp /path/to/hybrid-ai-workflow/configs/opencode/opencode.brownfield-serena.json.example ./opencode.json
+   ```
+3. **Toggle anytime:** set `"enabled": false` (or `true`) inside the project's `opencode.json` to disable/re-enable the MCP server without removing the file.
+4. *(Optional)* Uncomment the **Symbol-first navigation** rule in your project's `AGENTS.md` (included in [`templates/AGENTS.md.template`](templates/AGENTS.md.template)).
+
 ---
 
 ## 7. When NOT to Delegate to the Local Model
@@ -345,8 +373,10 @@ Handle these 4 cases **directly on the Frontier**:
 │   └── strata-stop-win.ps1                    # Clean stop with POST /unload + strata launch --stop
 ├── configs/
 │   ├── opencode/
-│   │   ├── opencode.json.example              # Strata provider (@ai-sdk/openai-compatible)
-│   │   └── auth.json.example                  # Dummy local API key
+│   │   ├── opencode.json.example                       # Strata provider (@ai-sdk/openai-compatible)
+│   │   ├── opencode.brownfield-treesitter.json.example # Optional per-project Tree-sitter MCP (large repos)
+│   │   ├── opencode.brownfield-serena.json.example     # Optional per-project Serena MCP (large repos)
+│   │   └── auth.json.example                           # Dummy local API key
 │   ├── antigravity/
 │   │   └── opencode-supervisor/
 │   │       └── SKILL.md                       # Ready-to-use Skill for Antigravity CLI (agy)

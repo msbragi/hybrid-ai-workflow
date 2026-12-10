@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "tree-sitter": {
+      "type": "local",
+      "command": ["uvx", "mcp-server-tree-sitter"],
+      "enabled": true
+    }
+  }
+}
