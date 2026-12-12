@@ -19,6 +19,8 @@ Chi sviluppa ogni giorno con agenti AI incontra presto il compromesso tra modell
   - Il **Builder locale** (`opencode run` in sessioni fresche e stateless da 0 token) scrive il grosso del codice, dei test e gestisce i loop di verifica locale.
   - **Risultato:** qualità da modello Frontier con **65%–85% di risparmio** su token e quote Frontier.
 
+> **Quick Start (Auto-Setup con 1 Prompt):** Vuoi che il tuo agente Frontier (**Antigravity**, **Claude Code** o **Codex**) configuri automaticamente una codebase (installando `opencode` se manca, collegando **Strata / Ollama / vLLM / llama.cpp** o qualsiasi server locale OpenAI-compatibile, generando `AGENTS.md` + regole Supervisor ed eseguendo uno smoke test)? Apri l'agente nel workspace del progetto e incolla **[`templates/BOOTSTRAP_PROMPT.it.md`](templates/BOOTSTRAP_PROMPT.it.md)**.
+
 ### Indice
 1. [Architettura del Flusso e Lezioni dal Campo](#1-architettura-del-flusso-e-lezioni-dal-campo)
 2. [Stima dei Token Frontier Risparmiati (Case Study LLM-Manager)](#2-stima-dei-token-frontier-risparmiati-case-study-llm-manager)
@@ -387,7 +389,9 @@ Gestisci **direttamente sul Frontier** questi 4 casi:
 │       ├── AGENTS.override.md.example         # Istruzioni Architetto/Revisore per Codex CLI
 │       └── config.toml.example                # Abilitazione network_access nel sandbox Codex
 └── templates/
-    ├── AGENTS.md.template                     # Template anti-overchecking da copiare nei propri repo
+    ├── AGENTS.md.template                     # Disciplina di esecuzione Builder e report compatto
+    ├── BOOTSTRAP_PROMPT.md                    # Prompt di auto-setup 1-click per qualsiasi codebase (Inglese)
+    ├── BOOTSTRAP_PROMPT.it.md                 # Prompt di auto-setup 1-click per qualsiasi codebase (Italiano)
     └── plan.md.template                       # Template piano a fasi atomiche (Phase 0 -> N)
 ```
 

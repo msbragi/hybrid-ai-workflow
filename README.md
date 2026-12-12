@@ -19,6 +19,8 @@ If you code with AI agents daily, you quickly hit the trade-off between Frontier
   - The **Local Builder** (`opencode run` in fresh, stateless 0-token sessions) owns writing the bulk of the code, tests, and local verification loops.
   - **Result:** Frontier-grade code quality with **65%–85% fewer Frontier tokens/quota consumed**.
 
+> **Quick Start (1-Prompt Auto-Setup):** Want your Frontier agent (**Antigravity**, **Claude Code**, or **Codex**) to configure any codebase automatically (install `opencode` if missing, wire up **Strata / Ollama / vLLM / llama.cpp** or any OpenAI-compatible local server, generate `AGENTS.md` + supervisor rules, and run a smoke test)? Open your agent in the target repo and paste **[`templates/BOOTSTRAP_PROMPT.md`](templates/BOOTSTRAP_PROMPT.md)**.
+
 ### Table of Contents
 1. [Workflow Architecture & Field Lessons](#1-workflow-architecture--field-lessons)
 2. [Frontier Token Savings (LLM-Manager Case Study)](#2-frontier-token-savings-llm-manager-case-study)
@@ -387,7 +389,9 @@ Handle these 4 cases **directly on the Frontier**:
 │       ├── AGENTS.override.md.example         # Architect/Reviewer instructions for Codex CLI
 │       └── config.toml.example                # Enables network_access in Codex sandbox
 └── templates/
-    ├── AGENTS.md.template                     # Anti-overchecking template for target repos
+    ├── AGENTS.md.template                     # Builder execution discipline & compact report template
+    ├── BOOTSTRAP_PROMPT.md                    # 1-prompt auto-setup for any codebase (English)
+    ├── BOOTSTRAP_PROMPT.it.md                 # 1-prompt auto-setup for any codebase (Italian)
     └── plan.md.template                       # Atomic phased plan template (Phase 0 -> N)
 ```
 
